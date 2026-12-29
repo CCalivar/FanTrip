@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FanTrip
 
-## Getting Started
+One page per football match: tickets, flights and hotels in booking order. English at `/`, Spanish at `/es`. Next.js 16.
 
-First, run the development server:
+## Environment variables (Vercel, Settings, Environment Variables)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+| Variable | What it switches on | Needed |
+|---|---|---|
+| `FOOTBALL_DATA_API_KEY` | Fixtures and tables | Yes |
+| `NEXT_PUBLIC_SITE_URL` | Own domain in canonicals, sitemap and emails | With the domain |
+| `NEXT_PUBLIC_LEGAL_OWNER` | Name of the data controller in the privacy page | Yes, legal |
+| `TRAVELPAYOUTS_TOKEN` | Real flight fares, linked to our affiliate account | Recommended |
+| `STAY22_AID` | Hotel map with prices and paid Booking link | Recommended |
+| `AFF_BOOKING_URL` | Paid Booking link through another network, `{url}` = target | Alternative |
+| `VIATOR_API_KEY` | Stadium tours with price and paid link | Recommended |
+| `AFF_FOOTBALLTICKETNET_URL`, `AFF_SPORTSEVENTS365_URL`, `AFF_LIVEFOOTBALLTICKETS_URL` | Extra ticket sellers, `{q}` = teams | When approved |
+| `AFF_INSURANCE_URL`, `AFF_CARD_URL` | Insurance and card partners | When approved |
+| `BREVO_API_KEY`, `BREVO_LIST_EN`, `BREVO_LIST_ES`, `BREVO_DOI_TEMPLATE_EN`, `BREVO_DOI_TEMPLATE_ES` | Email sign-up with double opt-in | Yes, for alerts |
+| `BREVO_SENDER_EMAIL`, `CRON_SECRET` | Weekly email draft, Wednesdays | Yes, for alerts |
+| `GOOGLE_SITE_VERIFICATION` | Search Console | Recommended |
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without a variable, its block is hidden or falls back to a plain link. No price is ever invented.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+In Brevo, create two text contact attributes: `LANG` and `TOPIC`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Content
 
-## Learn More
+`content/{guides,blog}/{en,es}/<key>.md`. The same file name in both folders links the two languages. `slug` is the public URL. `draft: true` or a future `date` keeps a post offline.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Rules: every fact in a blog post has a link in `sources`; no invented prices; both languages in the same change; changes go through a pull request.
