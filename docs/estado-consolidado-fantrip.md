@@ -43,7 +43,7 @@ Descartadas por ahora: **Booking Demand API** (exige contrato), **búsqueda en v
 
 | Servicio | Para qué | Uso comercial |
 |---|---|---|
-| **football-data.org** | Calendario y tablas, 12 competiciones | **Confirmar por escrito.** No pudimos leer sus condiciones y hay fuentes que dicen que el plan gratis es no comercial |
+| **football-data.org** | Calendario y tablas, 12 competiciones | **Confirmar por escrito.** Sus condiciones no aclaran el uso comercial. Piden citar la fuente (ya está en el pie), una clave por dominio y permiso de los titulares para usar escudos |
 | **MET Norway** | Pronóstico a la hora del partido | Sí, citando la fuente |
 | **Frankfurter** | Cambio de moneda | Sí |
 
@@ -113,4 +113,4 @@ Aprobadas por Cami el 30/12. Se activan todas cuando la web nueva esté publicad
 - Solo precios reales.
 - Inglés y español desde el primer día.
 - Brevo para el correo.
-- Nada se publica ni se envía sin aprobación de Cami.
+- Nada se publica ni se envía sin aprobación de Cami. Única excepción (30/12): el estado de las entradas oficiales.
