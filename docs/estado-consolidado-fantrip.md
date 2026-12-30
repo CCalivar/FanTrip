@@ -5,7 +5,7 @@
 ## 1. Dónde estamos
 
 - **Producción:** https://fantrip-five.vercel.app sigue con la versión de septiembre.
-- **Versión nueva:** rama `lanzamiento-v1`, pendiente de aprobación de Cami. Al fusionarla con `main`, Vercel la publica.
+- **Versión nueva:** rama `lanzamiento-v1`, pendiente de aprobación de Cami en https://github.com/CCalivar/FanTrip/pull/2. Al fusionarla con `main`, Vercel la publica.
 - **Repo:** https://github.com/CCalivar/FanTrip
 - **Idiomas:** inglés en `/`, español en `/es`.
 
@@ -90,12 +90,14 @@ La lista exacta de variables está en el README.
 
 **Después del lanzamiento:** páginas por equipo y por ciudad (lo de mayor potencial), menciones en medios y comunidades de aficionados, revisar en Search Console qué consultas entran.
 
-## 7. Tareas programadas propuestas
+## 7. Tareas programadas
+
+Aprobadas por Cami el 30/12. Se activan todas cuando la web nueva esté publicada, no antes.
 
 | Tarea | Cuándo | Qué hace |
 |---|---|---|
 | Blog semanal | Lunes | Investiga, escribe un artículo en los dos idiomas con fuentes y abre una revisión. No publica |
-| Correo semanal | Miércoles | Ya programado en la web: deja dos borradores en Brevo. No envía |
+| Correo semanal | Miércoles | Incluido en el código; empieza al publicar y configurar Brevo. Deja dos borradores en Brevo. No envía |
 | Control de la web | Viernes | Revisa que carguen partidos, precios y enlaces de afiliados |
 | Actualización de guías | Primer día del mes | Busca datos vencidos y propone correcciones |
 
