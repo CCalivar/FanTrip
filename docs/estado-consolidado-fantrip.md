@@ -1,6 +1,6 @@
 # FanTrip: estado y plan de lanzamiento
 
-**Última actualización:** 29 de diciembre de 2026. Reemplaza la versión del 21 de septiembre.
+**Última actualización:** 30 de diciembre de 2026. Reemplaza la versión del 21 de septiembre.
 
 ## 1. Dónde estamos
 
@@ -70,6 +70,8 @@ Libertadores y Liga Argentina siguen sin fuente gratuita válida. La opción es 
 Airalo, YeSIM y GetTransfer están activos y sus enlaces funcionan. Heymondo o Chapka y Revolut no aparecen hasta tener ID.
 
 En Inglaterra y Gales la reventa no autorizada de entradas de fútbol es ilegal. La web lo avisa en los partidos de Premier. Conviene confirmar con cada programa qué partidos permite promocionar.
+
+**Cobertura de StubHub, probada el 30/12 con 30 partidos reales:** 22 abren el partido correcto. Los 8 restantes (Italia y Turquía) no se venden ahí, y Flamengo tampoco. En partidos con local italiano, turco o brasileño el botón no aparece y se indica comprar en el club. Por eso Sports Events 365 y Football Ticket Net son la prioridad 1.
 
 ## 5. Pendientes de Cami, en orden
 

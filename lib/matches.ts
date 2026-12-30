@@ -82,5 +82,10 @@ export function matchDay(utc: string, tz: string, shift = 0) {
   const x = new Date(`${d}T12:00:00Z`); x.setUTCDate(x.getUTCDate() + shift);
   return x.toISOString().slice(0, 10);
 }
+/** Out the day before (never in the past), back the day after. */
+export function tripDates(utc: string, tz: string) {
+  const today = matchDay(new Date().toISOString(), tz), eve = matchDay(utc, tz, -1);
+  return { out: eve < today ? today : eve, back: matchDay(utc, tz, 1) };
+}
 export const withinDays = (m: Match, days: number) => new Date(m.utc).getTime() < Date.now() + days * 864e5;
 export const isOver = (m: Match) => m.finished || new Date(m.utc).getTime() < Date.now() - 3 * 36e5;

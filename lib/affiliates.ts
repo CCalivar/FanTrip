@@ -18,11 +18,18 @@ export const flightHome = () => TP("https://www.aviasales.com", 4114, 100);
 type Ctx = { q: string; city: string; checkin: string; checkout: string; url?: string };
 const fill = (tpl: string, c: Ctx) => tpl.replace(/\{(q|city|checkin|checkout|url)\}/g, (_, k: keyof Ctx) => encodeURIComponent(c[k] || ""));
 
-export function ticketPartners(q: string) {
+// StubHub's search finds nothing for "Bodø/Glimt" or "Atleti" and too much for "1. FC".
+const searchName = (s: string) => s.replace(/ø/gi, "o").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^1\. FC /, "").replace(/\bAtleti\b/, "Atletico Madrid").replace(/[^A-Za-z0-9 ]+/g, " ").trim();
+// Checked by hand on 30 Dec 2026: no Italian, Brazilian or Turkish home matches
+// on StubHub International. Showing the button there leads to "No events".
+const STUBHUB_GAPS = ["Europe/Rome", "Europe/Istanbul"];
+
+export function ticketPartners(home: string, away: string, tz: string) {
+  const q = `${searchName(home)} ${searchName(away)}`;
   const c: Ctx = { q, city: "", checkin: "", checkout: "" };
   // Checked by hand (Dec 2026): the campaign only accepts stubhub.ie targets and
   // its search lives at /find/s/. Any other host returns "malformed link".
-  const list = [{ name: "StubHub International", url: `https://stubhubinternational.sjv.io/gRWRRv?u=${encodeURIComponent(`https://www.stubhub.ie/find/s/?q=${encodeURIComponent(q)}`)}` }];
+  const list = STUBHUB_GAPS.includes(tz) || tz.startsWith("America/") ? [] : [{ name: "StubHub International", url: `https://stubhubinternational.sjv.io/gRWRRv?u=${encodeURIComponent(`https://www.stubhub.ie/find/s/?q=${encodeURIComponent(q)}`)}` }];
   if (process.env.AFF_FOOTBALLTICKETNET_URL) list.unshift({ name: "Football Ticket Net", url: fill(process.env.AFF_FOOTBALLTICKETNET_URL, c) });
   if (process.env.AFF_SPORTSEVENTS365_URL) list.unshift({ name: "Sports Events 365", url: fill(process.env.AFF_SPORTSEVENTS365_URL, c) });
   if (process.env.AFF_LIVEFOOTBALLTICKETS_URL) list.push({ name: "LiveFootballTickets", url: fill(process.env.AFF_LIVEFOOTBALLTICKETS_URL, c) });

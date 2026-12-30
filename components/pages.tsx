@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { type Lang, href, other, t } from "@/lib/i18n";
 import { CITIES, ORIGINS, plain } from "@/lib/cities";
-import { LEAGUES, type Match, fmtDate, fmtTime, getMatch, getMatches, getTable, isOver, leagueBySlug, matchDay, matchSlug, picks, withinDays } from "@/lib/matches";
+import { LEAGUES, type Match, fmtDate, fmtTime, getMatch, getMatches, getTable, isOver, leagueBySlug, matchSlug, picks, tripDates, withinDays } from "@/lib/matches";
 import { extras, hotelPartner, ticketPartners } from "@/lib/affiliates";
 import { forecast, rate, tours } from "@/lib/live";
 import { type Doc, type Kind, docByKey, docBySlug, docs, toHtml } from "@/lib/content";
@@ -87,21 +87,21 @@ export async function MatchPage({ lang, slug }: { lang: Lang; slug: string }) {
   const alt = href(other(lang), "match", matchSlug(m));
   if (isOver(m)) return <Page lang={lang} alt={alt}>{head}<div className="wrap sec"><p>{x.played}</p><p style={{ marginTop: 14 }}><Link className="btn" href={href(lang, "league", m.league)}>{x.playedCta}</Link></p></div></Page>;
 
-  const checkin = matchDay(m.utc, tz, -1), checkout = matchDay(m.utc, tz, 1);
+  const { out: checkin, back: checkout } = tripDates(m.utc, tz);
   const [wx, fx, tt, table, all] = await Promise.all([c && m.timed ? forecast(c, m.utc) : null, c ? rate(c.cur) : null, c ? tours(c.en, lang) : [], getTable(lg.code), getMatches()]);
   const hotel = c ? hotelPartner(c.en, checkin, checkout, c.lat, c.lon) : null;
   const pos = [m.homeId, m.awayId].map((i) => table.find((r) => r.id === i));
   const more = all.matches.filter((o) => o.id !== m.id && (o.home === m.home || o.away === m.home)).slice(0, 4);
   const ord = (n: number) => (lang === "es" ? `${n}.º` : `No. ${n}`);
-  const partners = ticketPartners(`${m.home} ${m.away}`);
+  const partners = ticketPartners(m.home, m.away, tz);
   const faq = lang === "en" ? [
     { q: `When is ${m.home} vs ${m.away}?`, a: `${date}${time ? `, at ${time} local time` : ". The kick-off time is not confirmed yet"}. Leagues move fixtures for TV, so check again before you book anything non-refundable.` },
     ...(c ? [{ q: `Which airport should I fly to?`, a: `${c.iata ? `For ${c.en} we search flights to ${c.iata}` : `There is no airport on file for ${c.en}`}. Arrive the day before the match; if you travel on the day, leave at least five hours between landing and kick-off.` }] : []),
-    { q: `Where can I buy tickets for ${m.home} vs ${m.away}?`, a: `Start with the official ${m.home} website. If it is sold out, resale platforms such as ${partners.map((p) => p.name).join(", ")} list tickets, which can cost more than face value. Check whether the ticket has a name on it and whether it can be transferred.` },
+    { q: `Where can I buy tickets for ${m.home} vs ${m.away}?`, a: `Start with the official ${m.home} website.${partners.length ? ` If it is sold out, resale platforms such as ${partners.map((p) => p.name).join(", ")} list tickets, which can cost more than face value.` : ""} Check whether the ticket has a name on it and whether it can be transferred.` },
   ] : [
     { q: `¿Cuándo es el ${m.home} – ${m.away}?`, a: `${date}${time ? `, a las ${time} hora local` : ". La hora todavía no está confirmada"}. Las ligas mueven partidos por televisión, así que vuelve a mirarlo antes de reservar algo sin devolución.` },
     ...(c ? [{ q: `¿A qué aeropuerto conviene volar?`, a: `${c.iata ? `Para ${c.es} buscamos vuelos a ${c.iata}` : `No tenemos aeropuerto cargado para ${c.es}`}. Llega el día anterior; si viajas el mismo día, deja al menos cinco horas entre el aterrizaje y el inicio.` }] : []),
-    { q: `¿Dónde se compran las entradas del ${m.home} – ${m.away}?`, a: `Empieza por la web oficial del ${m.home}. Si está agotado, plataformas de reventa como ${partners.map((p) => p.name).join(", ")} publican entradas, que pueden costar más que el precio original. Comprueba si la entrada es nominativa y si se puede transferir.` },
+    { q: `¿Dónde se compran las entradas del ${m.home} – ${m.away}?`, a: `Empieza por la web oficial del ${m.home}.${partners.length ? ` Si está agotado, plataformas de reventa como ${partners.map((p) => p.name).join(", ")} publican entradas, que pueden costar más que el precio original.` : ""} Comprueba si la entrada es nominativa y si se puede transferir.` },
   ];
   return (
     <Page lang={lang} alt={alt}>
@@ -111,11 +111,12 @@ export async function MatchPage({ lang, slug }: { lang: Lang; slug: string }) {
         <div>
           <h2>{x.trip}</h2><p className="muted">{x.tripSub}</p><p className="note">{x.disclosure}</p>
           <div className="steps">
-            <section className="step"><header><span className="num">1</span><h3>{x.ticket}</h3><p className="small muted">{x.ticketSub}</p></header>
+            <section className="step"><header><span className="num">1</span><h3>{x.ticket}</h3>{partners.length > 0 && <p className="small muted">{x.ticketSub}</p>}</header>
+              {partners.length === 0 && <p>{x.noPartner}</p>}
               {m.league === "premier-league" && <p className="note">{x.resaleUk}</p>}
               {partners.map((p) => <div className="offer" key={p.name}><div><strong>{p.name}<span className="tag">{x.partner}</span></strong><span className="small muted">{x.resale} {x.ticketNo}</span></div><a className="btn" href={p.url} target="_blank" rel="sponsored noopener">{lang === "en" ? "See tickets" : "Ver entradas"}</a></div>)}
             </section>
-            <section className="step"><header><span className="num">2</span><h3>{x.flight}</h3><p className="small muted">{x.flightSub}</p></header>
+            <section className="step"><header><span className="num">2</span><h3>{x.flight}</h3><p className="small muted">{x.flightOut} {fmtDate(checkin, lang)}, {x.flightBack} {fmtDate(checkout, lang)}.{c?.iata && ` ${x.airport}: ${c.iata}.`}</p></header>
               <Flights lang={lang} id={m.id} dest={c?.iata ?? null} alreadyIn={c?.iata ?? null} origins={ORIGINS.map((o) => ({ iata: o.iata, name: o[lang] })).sort((a, b) => a.name.localeCompare(b.name, lang))} />
             </section>
             {hotel && c && <section className="step"><header><span className="num">3</span><h3>{x.hotel}</h3><p className="small muted">{x.hotelSub}</p></header>
