@@ -75,7 +75,7 @@ En Inglaterra y Gales la reventa no autorizada de entradas de fútbol es ilegal.
 
 ### Venta oficial primero (pedido de Cami, 30/12)
 
-La página de partido muestra primero la web oficial del club y después la reventa. Si la revisión encuentra entradas para público general, aparece "Aún hay entradas en la web oficial" con precio y fecha de revisión, también en la portada. El aviso vence a los 4 días si no se vuelve a revisar. Hay 19 clubes con enlace verificado; el resto muestra el texto sin enlace. Estos enlaces no pagan comisión.
+La página de partido muestra primero la web oficial del club y después la reventa. Si la revisión encuentra entradas para público general, aparece "Aún hay entradas en la web oficial" con precio y fecha de revisión, también en la portada. El aviso vence a los 4 días si no se vuelve a revisar. Hay 19 clubes con enlace verificado; el resto muestra el texto sin enlace. Estos enlaces no pagan comisión. Decisión de Cami: el estado de las entradas se publica solo; blog y guías pasan por su aprobación. La tarea se activa cuando la web nueva esté publicada.
 
 ## 5. Pendientes de Cami, en orden
 
