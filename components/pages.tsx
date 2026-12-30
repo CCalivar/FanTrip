@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { type Lang, href, other, t } from "@/lib/i18n";
 import { CITIES, ORIGINS, plain } from "@/lib/cities";
-import { LEAGUES, type Match, fmtDate, fmtTime, getMatch, getMatches, getTable, isOver, leagueBySlug, matchSlug, picks, tripDates, withinDays } from "@/lib/matches";
+import { LEAGUES, type Match, fmtDate, fmtTime, getMatch, getMatches, getTable, isOver, leagueBySlug, matchSlug, picks, tripDates, week, withinDays } from "@/lib/matches";
 import { extras, hotelPartner, ticketPartners } from "@/lib/affiliates";
+import { type Official, official } from "@/lib/official";
 import { forecast, rate, tours } from "@/lib/live";
 import { type Doc, type Kind, docByKey, docBySlug, docs, toHtml } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
@@ -13,23 +14,45 @@ import { CopyLink, Finder, Flights, HotelMap, type Item, Rows, SignUp } from "./
 
 const tzOf = (m: Match) => (m.city && CITIES[m.city].tz) || (m.league === "brasileirao" ? "America/Sao_Paulo" : "Europe/Madrid");
 const cityName = (m: Match, l: Lang) => (m.city ? CITIES[m.city][l] : "");
-const item = (m: Match, l: Lang): Item => ({ id: m.id, slug: matchSlug(m), home: m.home, away: m.away, league: m.league, leagueName: m.leagueName, date: fmtDate(m.utc, l, tzOf(m)), time: m.timed ? fmtTime(m.utc, l, tzOf(m)) : null, city: cityName(m, l), key: plain(`${m.home} ${m.away} ${m.leagueName} ${m.city ? `${CITIES[m.city].en} ${CITIES[m.city].es}` : ""}`) });
+const item = (m: Match, l: Lang): Item => ({ id: m.id, slug: matchSlug(m), home: m.home, away: m.away, league: m.league, leagueName: m.leagueName, date: fmtDate(m.utc, l, tzOf(m)), time: m.timed ? fmtTime(m.utc, l, tzOf(m)) : null, city: cityName(m, l), official: official(m).status === "available", key: plain(`${m.home} ${m.away} ${m.leagueName} ${m.city ? `${CITIES[m.city].en} ${CITIES[m.city].es}` : ""}`) });
 const og = (title: string, description: string) => ({ title, description, siteName: "FanTrip" });
 
 function Cards({ list, kind, lang }: { list: Doc[]; kind: Kind; lang: Lang }) {
   return <div className="grid">{list.map((x) => <Link className="card" key={x.key} href={href(lang, kind, x.slug)}><h3>{x.title}</h3><p className="small muted">{x.description}</p><span className="go">{fmtDate(x.updated, lang)} · {x.minutes} {t(lang).article.min}</span></Link>)}</div>;
 }
 
+const money = (o: Official, l: Lang) => new Intl.NumberFormat(l === "en" ? "en-GB" : "es-ES", { style: "currency", currency: o.currency, maximumFractionDigits: 0 }).format(o.from ?? 0);
+/** Step 1: the club's own sale always comes first; resale is the fallback. */
+function Tickets({ m, lang, tz }: { m: Match; lang: Lang; tz: string }) {
+  const x = t(lang).match, f = x.off, o = official(m), partners = ticketPartners(m.home, m.away, tz), hot = o.status === "available";
+  const title = o.status === "soon" ? `${f.soon} ${o.opens ? fmtDate(o.opens, lang, "UTC", true) : "…"}` : o.status === "unknown" && !o.url ? f.none : f[o.status];
+  return (
+    <>
+      <div className={`official ${o.status}`}>
+        <div><span className="small">{f.name}: {m.home}</span><strong>{title}</strong>
+          <span className="small muted">{f[`${o.status}Sub`]}{o.from !== null && <>, {f.from} <b>{money(o, lang)}</b></>}{!f[`${o.status}Sub`].endsWith(".") && "."}{o.checked && ` ${f.checked} ${fmtDate(o.checked, lang, "UTC")}.`}</span></div>
+        {o.url && <a className={`btn${o.status === "soldout" ? " ghost" : ""}`} href={o.url} target="_blank" rel="noopener">{f.cta}</a>}
+      </div>
+      {partners.length > 0 && <div className="resale"><h4>{f.resale}</h4>
+        {m.league === "premier-league" && <p className="small">{x.resaleUk}</p>}
+        {partners.map((p) => <div className="offer" key={p.name}><div><strong>{p.name}<span className="tag">{x.partner}</span></strong><span className="small muted">{x.resale} {x.ticketNo}</span></div><a className={`btn${hot || o.status !== "soldout" ? " ghost" : ""}`} href={p.url} target="_blank" rel="sponsored noopener">{lang === "en" ? "See resale" : "Ver reventa"}</a></div>)}
+      </div>}
+    </>
+  );
+}
+
 /* ---------- home ---------- */
 export async function Home({ lang }: { lang: Lang }) {
   const d = t(lang); const { matches, ok } = await getMatches();
   const soon = matches.filter((m) => withinDays(m, 60));
-  const top = picks(matches); const final = docByKey("guides", lang, d.final.key);
+  const top = picks(matches), onSale = week(matches, 30).filter((m) => official(m).status === "available").slice(0, 6); const final = docByKey("guides", lang, d.final.key);
   return (
     <Page lang={lang} alt={href(other(lang), "home")}>
       <div className="hero"><div className="wrap"><h1>{d.hero.a}<em>{d.hero.b}</em></h1><p>{d.hero.sub}</p></div></div>
       <div className="wrap">
         <Finder items={soon.map((m) => item(m, lang))} leagues={LEAGUES.map(({ slug, name }) => ({ slug, name }))} lang={lang} ok={ok} />
+        {onSale.length > 0 && <section className="sec"><div className="head"><div><h2>{d.match.off.home}</h2><p>{d.match.off.homeSub}</p></div></div>
+          <div className="grid">{onSale.map((m) => { const i = item(m, lang), o = official(m); return <Link className="card ok" key={m.id} href={href(lang, "match", i.slug)}><span className="small muted">{i.date}{i.time && `, ${i.time}`} · {i.leagueName}</span><h3>{m.home} – {m.away}</h3><span className="small">{d.match.off.name}{o.from !== null && <>: {d.match.off.from} <strong>{money(o, lang)}</strong></>}</span><span className="small muted">{d.match.off.checked} {fmtDate(o.checked!, lang, "UTC")}</span><span className="go">{d.see}</span></Link>; })}</div></section>}
         {top.length > 0 && <section className="sec"><div className="head"><div><h2>{d.picks.title}</h2><p>{d.picks.sub}</p></div></div>
           <div className="grid">{top.map((m) => { const i = item(m, lang); return <Link className="card" key={m.id} href={href(lang, "match", i.slug)}><span className="small muted">{i.date}{i.time && `, ${i.time}`} · {i.leagueName}</span><h3>{m.home} – {m.away}</h3><span className="small muted">{i.city}</span><span className="go">{d.see}</span></Link>; })}</div></section>}
         {final && <section className="sec"><div className="final"><div><p className="k">{d.final.kicker}</p><h2>{d.final.title}</h2><p>{d.final.body}</p></div><Link className="btn" href={href(lang, "guides", final.slug)}>{d.final.cta}</Link></div></section>}
@@ -111,10 +134,8 @@ export async function MatchPage({ lang, slug }: { lang: Lang; slug: string }) {
         <div>
           <h2>{x.trip}</h2><p className="muted">{x.tripSub}</p><p className="note">{x.disclosure}</p>
           <div className="steps">
-            <section className="step"><header><span className="num">1</span><h3>{x.ticket}</h3>{partners.length > 0 && <p className="small muted">{x.ticketSub}</p>}</header>
-              {partners.length === 0 && <p>{x.noPartner}</p>}
-              {m.league === "premier-league" && <p className="note">{x.resaleUk}</p>}
-              {partners.map((p) => <div className="offer" key={p.name}><div><strong>{p.name}<span className="tag">{x.partner}</span></strong><span className="small muted">{x.resale} {x.ticketNo}</span></div><a className="btn" href={p.url} target="_blank" rel="sponsored noopener">{lang === "en" ? "See tickets" : "Ver entradas"}</a></div>)}
+            <section className="step"><header><span className="num">1</span><h3>{x.ticket}</h3></header>
+              <Tickets m={m} lang={lang} tz={tz} />
             </section>
             <section className="step"><header><span className="num">2</span><h3>{x.flight}</h3><p className="small muted">{x.flightOut} {fmtDate(checkin, lang)}, {x.flightBack} {fmtDate(checkout, lang)}.{c?.iata && ` ${x.airport}: ${c.iata}.`}</p></header>
               <Flights lang={lang} id={m.id} dest={c?.iata ?? null} alreadyIn={c?.iata ?? null} origins={ORIGINS.map((o) => ({ iata: o.iata, name: o[lang] })).sort((a, b) => a.name.localeCompare(b.name, lang))} />

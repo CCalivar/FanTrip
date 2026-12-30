@@ -28,3 +28,9 @@ In Brevo, create two text contact attributes: `LANG` and `TOPIC`.
 `content/{guides,blog}/{en,es}/<key>.md`. The same file name in both folders links the two languages. `slug` is the public URL. `draft: true` or a future `date` keeps a post offline.
 
 Rules: every fact in a blog post has a link in `sources`; no invented prices; both languages in the same change; changes go through a pull request.
+
+## Official tickets
+
+The match page always shows the home club's own shop before resale. Club pages live in `lib/official.ts`; add one only after opening it.
+
+`content/official-tickets.json` holds the result of the check that runs every 3 days, keyed by match id: `status` (`available`, `soon`, `members`, `soldout`), `checked` (YYYY-MM-DD), and optionally `from`, `currency`, `opens`, `url`. `/api/ticket-watch` lists the matches to check. Results expire after 4 days. Write `available` only if the club's page sells to the general public; if in doubt, leave the match out.

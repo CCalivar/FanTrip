@@ -63,10 +63,16 @@ export const matchSlug = (m: Pick<Match, "id" | "home" | "away">) => `${m.id}-${
 
 // Editorial pick, computed: two big clubs, or one in Europe, far enough ahead to plan.
 const BIG = /real madrid|barca|barcelona|atleti|arsenal|liverpool|man city|man united|chelsea|tottenham|bayern|dortmund|inter\b|\bmilan|juventus|napoli|roma\b|paris|psg|flamengo|palmeiras|benfica|ajax/;
+const big = (s: string) => (BIG.test(plain(s)) ? 1 : 0);
+const score = (m: Match) => big(m.home) + big(m.away) + (m.league === "champions-league" ? 0.5 : 0) + (m.league !== "brasileirao" ? 0.2 : 0);
+/** Main matches of the next 10 days: the ones whose official sale we check. */
+export function week(ms: Match[], n = 15, now = Date.now()) {
+  return ms.filter((m) => { const d = (new Date(m.utc).getTime() - now) / 864e5; return d >= 0 && d <= 10; })
+    .map((m) => ({ m, s: score(m) })).filter((x) => x.s >= 1).sort((a, b) => b.s - a.s || a.m.utc.localeCompare(b.m.utc)).slice(0, n).map((x) => x.m).sort((a, b) => a.utc.localeCompare(b.utc));
+}
 export function picks(ms: Match[], n = 6, now = Date.now()) {
-  const big = (s: string) => (BIG.test(plain(s)) ? 1 : 0);
   const sorted = ms.filter((m) => { const d = (new Date(m.utc).getTime() - now) / 864e5; return d >= 10 && d <= 75; })
-    .map((m) => ({ m, s: big(m.home) + big(m.away) + (m.league === "champions-league" ? 0.5 : 0) + (m.league !== "brasileirao" ? 0.2 : 0) }))
+    .map((m) => ({ m, s: score(m) }))
     .filter((x) => x.s >= 1.5).sort((a, b) => b.s - a.s || a.m.utc.localeCompare(b.m.utc));
   const seen = new Set<string>(); const res: Match[] = [];
   for (const { m } of sorted) { if (seen.has(m.home)) continue; seen.add(m.home); res.push(m); if (res.length === n) break; }

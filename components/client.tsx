@@ -9,7 +9,7 @@ const subscribe = (f: () => void) => { window.addEventListener("ft", f); return 
 const useStored = (k: string, server: string | null) => useSyncExternalStore(subscribe, () => read(k), () => server);
 
 /* ---------- match finder ---------- */
-export type Item = { id: number; slug: string; home: string; away: string; league: string; leagueName: string; date: string; time: string | null; city: string; key: string };
+export type Item = { id: number; slug: string; home: string; away: string; league: string; leagueName: string; date: string; time: string | null; city: string; key: string; official: boolean };
 const norm = (s: string) => s.replace(/ø/gi, "o").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
 export function Rows({ items, lang, hideLeague }: { items: Item[]; lang: Lang; hideLeague?: boolean }) {
@@ -17,7 +17,7 @@ export function Rows({ items, lang, hideLeague }: { items: Item[]; lang: Lang; h
   return <div className="rows">{items.map((m) => (
     <Link key={m.id} href={href(lang, "match", m.slug)} prefetch={false}>
       <span className="d">{m.date}{m.time && `, ${m.time}`}</span>
-      <span className="n">{m.home} – {m.away}<br /><span className="m">{[hideLeague ? "" : m.leagueName, m.city, m.time ? "" : d.tbc].filter(Boolean).join(" · ")}</span></span>
+      <span className="n">{m.home} – {m.away}{m.official && <span className="tag ok">{d.match.off.tag}</span>}<br /><span className="m">{[hideLeague ? "" : m.leagueName, m.city, m.time ? "" : d.tbc].filter(Boolean).join(" · ")}</span></span>
       <span className="go" aria-hidden="true">{d.see}</span>
     </Link>))}</div>;
 }

@@ -73,6 +73,10 @@ En Inglaterra y Gales la reventa no autorizada de entradas de fútbol es ilegal.
 
 **Cobertura de StubHub, probada el 30/12 con 30 partidos reales:** 22 abren el partido correcto. Los 8 restantes (Italia y Turquía) no se venden ahí, y Flamengo tampoco. En partidos con local italiano, turco o brasileño el botón no aparece y se indica comprar en el club. Por eso Sports Events 365 y Football Ticket Net son la prioridad 1.
 
+### Venta oficial primero (pedido de Cami, 30/12)
+
+La página de partido muestra primero la web oficial del club y después la reventa. Si la revisión encuentra entradas para público general, aparece "Aún hay entradas en la web oficial" con precio y fecha de revisión, también en la portada. El aviso vence a los 4 días si no se vuelve a revisar. Hay 19 clubes con enlace verificado; el resto muestra el texto sin enlace. Estos enlaces no pagan comisión.
+
 ## 5. Pendientes de Cami, en orden
 
 1. **Vercel Pro (20 USD al mes).** El plan gratuito prohíbe webs cuyo fin principal son enlaces de afiliados.
@@ -101,6 +105,7 @@ Aprobadas por Cami el 30/12. Se activan todas cuando la web nueva esté publicad
 | Blog semanal | Lunes | Investiga, escribe un artículo en los dos idiomas con fuentes y abre una revisión. No publica |
 | Correo semanal | Miércoles | Incluido en el código; empieza al publicar y configurar Brevo. Deja dos borradores en Brevo. No envía |
 | Control de la web | Viernes | Revisa que carguen partidos, precios y enlaces de afiliados |
+| Entradas oficiales | Cada 3 días | Revisa los partidos grandes de los próximos 10 días en la web de cada club y actualiza el estado: a la venta, solo socios, agotado o fecha de apertura |
 | Actualización de guías | Primer día del mes | Busca datos vencidos y propone correcciones |
 
 ## 8. Decisiones tomadas el 29/12
