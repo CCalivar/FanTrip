@@ -1,0 +1,49 @@
+{
+  "564805": {
+    "status": "available",
+    "from": 235,
+    "currency": "EUR",
+    "url": "https://www.rcdespanyol.com/es/partido/laliga_ea_sports/jornada_18_%C2%B7_t_26-27/rcd_espanyol/fc_barcelona/102",
+    "checked": "2026-12-30"
+  },
+  "564798": {
+    "status": "available",
+    "from": 75,
+    "currency": "EUR",
+    "url": "https://www.realmadrid.com/en-US/football/games/tickets/real-madrid-getafe-03-01-2027",
+    "checked": "2026-12-30"
+  },
+  "575282": {
+    "status": "available",
+    "from": 90,
+    "currency": "EUR",
+    "url": "https://www.realmadrid.com/en-US/football/games/tickets/real-madrid-lask-19-01-2027",
+    "checked": "2026-12-30"
+  },
+  "558471": {
+    "status": "available",
+    "from": 34,
+    "currency": "EUR",
+    "url": "https://www.asroma.com/en/tickets/men",
+    "checked": "2026-12-30"
+  },
+  "558475": {
+    "status": "available",
+    "from": 60,
+    "currency": "EUR",
+    "url": "https://www.acmonza.com/it/news/monza-milan-2627-biglietti/",
+    "checked": "2026-12-30"
+  },
+  "575285": {
+    "status": "available",
+    "from": 89,
+    "currency": "EUR",
+    "url": "https://www.inter.it/en/tickets",
+    "checked": "2026-12-30"
+  },
+  "575303": {
+    "status": "members",
+    "url": "https://www.avfc.co.uk/news/2026/december/20/ticketing-borussia-dortmund-ticket-details-2627-ucl/",
+    "checked": "2026-12-30"
+  }
+}

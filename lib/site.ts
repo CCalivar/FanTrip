@@ -1,7 +1,7 @@
-// Single source of truth for the site's canonical base URL. Reads from an
-// env var first so switching to a custom domain later (fantrip.com or
-// similar — no custom domain is registered yet, see project docs) is a
-// one-line env change instead of a grep-and-replace across robots.ts,
-// sitemap.ts, JSON-LD, and canonical tags.
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://fantrip-five.vercel.app";
+// Single source of truth for the canonical base URL. When the custom domain is
+// bought, set NEXT_PUBLIC_SITE_URL in Vercel and nothing else has to change.
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://fantrip-five.vercel.app").replace(/\/$/, "");
+export const CONTACT_EMAIL = "fantrip.affiliates@gmail.com";
+// Legal owner shown in the privacy page. Must be filled in before launch.
+export const LEGAL_OWNER = process.env.NEXT_PUBLIC_LEGAL_OWNER || "";
+export const FINAL_2027 = "2027-06-05"; // UEFA: Estadio Metropolitano, Madrid
