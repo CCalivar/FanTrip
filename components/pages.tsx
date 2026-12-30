@@ -3,14 +3,14 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { type Lang, href, other, t } from "@/lib/i18n";
 import { CITIES, ORIGINS, plain } from "@/lib/cities";
-import { LEAGUES, type Match, fmtDate, fmtTime, getMatch, getMatches, getTable, isOver, leagueBySlug, matchSlug, picks, tripDates, week, withinDays } from "@/lib/matches";
+import { LEAGUES, type Match, fmtDate, fmtTime, getMatch, getMatches, getTable, isOver, leagueBySlug, matchSlug, tripDates, week, withinDays } from "@/lib/matches";
 import { extras, hotelPartner, ticketPartners } from "@/lib/affiliates";
 import { type Official, official } from "@/lib/official";
 import { forecast, rate, tours } from "@/lib/live";
 import { type Doc, type Kind, docByKey, docBySlug, docs, toHtml } from "@/lib/content";
 import { SITE_URL } from "@/lib/site";
 import { Crumbs, Faq, JsonLd, Page, alternates } from "./shell";
-import { CopyLink, Finder, Flights, HotelMap, type Item, Rows, SignUp } from "./client";
+import { Board, CopyLink, Finder, Flights, HotelMap, type Item, type Origin, Rows, SignUp } from "./client";
 
 const tzOf = (m: Match) => (m.city && CITIES[m.city].tz) || (m.league === "brasileirao" ? "America/Sao_Paulo" : "Europe/Madrid");
 const cityName = (m: Match, l: Lang) => (m.city ? CITIES[m.city][l] : "");
@@ -19,6 +19,14 @@ const og = (title: string, description: string) => ({ title, description, siteNa
 
 function Cards({ list, kind, lang }: { list: Doc[]; kind: Kind; lang: Lang }) {
   return <div className="grid">{list.map((x) => <Link className="card" key={x.key} href={href(lang, kind, x.slug)}><h3>{x.title}</h3><p className="small muted">{x.description}</p><span className="go">{fmtDate(x.updated, lang)} · {x.minutes} {t(lang).article.min}</span></Link>)}</div>;
+}
+
+const origins = (l: Lang): Origin[] => ORIGINS.map((o) => ({ iata: o.iata, name: o[l], lat: o.lat, lon: o.lon })).sort((a, b) => a.name.localeCompare(b.name, l));
+/** Official "from" price in euros, or null. Foreign currency without a rate counts as unknown. */
+async function ticketEur(m: Match) {
+  const o = official(m); if (o.from === null) return null;
+  if (o.currency === "EUR") return Math.round(o.from);
+  const r = await rate(o.currency); return r ? Math.round(o.from / r) : null;
 }
 
 const money = (o: Official, l: Lang) => new Intl.NumberFormat(l === "en" ? "en-GB" : "es-ES", { style: "currency", currency: o.currency, maximumFractionDigits: 0 }).format(o.from ?? 0);
@@ -45,16 +53,15 @@ function Tickets({ m, lang, tz }: { m: Match; lang: Lang; tz: string }) {
 export async function Home({ lang }: { lang: Lang }) {
   const d = t(lang); const { matches, ok } = await getMatches();
   const soon = matches.filter((m) => withinDays(m, 60));
-  const top = picks(matches), onSale = week(matches, 30).filter((m) => official(m).status === "available").slice(0, 6); const final = docByKey("guides", lang, d.final.key);
+  const trips = await Promise.all(week(matches).map(async (m) => { const c = m.city ? CITIES[m.city] : null; return { ...item(m, lang), utc: m.utc, iata: c?.iata ?? null, lat: c?.lat ?? null, lon: c?.lon ?? null, ticket: await ticketEur(m), members: official(m).status === "members" }; }));
+  const final = docByKey("guides", lang, d.final.key);
   return (
     <Page lang={lang} alt={href(other(lang), "home")}>
       <div className="hero"><div className="wrap"><h1>{d.hero.a}<em>{d.hero.b}</em></h1><p>{d.hero.sub}</p></div></div>
       <div className="wrap">
-        <Finder items={soon.map((m) => item(m, lang))} leagues={LEAGUES.map(({ slug, name }) => ({ slug, name }))} lang={lang} ok={ok} />
-        {onSale.length > 0 && <section className="sec"><div className="head"><div><h2>{d.match.off.home}</h2><p>{d.match.off.homeSub}</p></div></div>
-          <div className="grid">{onSale.map((m) => { const i = item(m, lang), o = official(m); return <Link className="card ok" key={m.id} href={href(lang, "match", i.slug)}><span className="small muted">{i.date}{i.time && `, ${i.time}`} · {i.leagueName}</span><h3>{m.home} – {m.away}</h3><span className="small">{d.match.off.name}{o.from !== null && <>: {d.match.off.from} <strong>{money(o, lang)}</strong></>}</span><span className="small muted">{d.match.off.checked} {fmtDate(o.checked!, lang, "UTC")}</span><span className="go">{d.see}</span></Link>; })}</div></section>}
-        {top.length > 0 && <section className="sec"><div className="head"><div><h2>{d.picks.title}</h2><p>{d.picks.sub}</p></div></div>
-          <div className="grid">{top.map((m) => { const i = item(m, lang); return <Link className="card" key={m.id} href={href(lang, "match", i.slug)}><span className="small muted">{i.date}{i.time && `, ${i.time}`} · {i.leagueName}</span><h3>{m.home} – {m.away}</h3><span className="small muted">{i.city}</span><span className="go">{d.see}</span></Link>; })}</div></section>}
+        <Board trips={trips} origins={origins(lang)} lang={lang} />
+        <section className="sec"><div className="head"><h2>{d.allMatches}</h2></div>
+          <Finder items={soon.map((m) => item(m, lang))} leagues={LEAGUES.map(({ slug, name }) => ({ slug, name }))} lang={lang} ok={ok} /></section>
         {final && <section className="sec"><div className="final"><div><p className="k">{d.final.kicker}</p><h2>{d.final.title}</h2><p>{d.final.body}</p></div><Link className="btn" href={href(lang, "guides", final.slug)}>{d.final.cta}</Link></div></section>}
         <section className="sec"><div className="head"><h2>{d.latest}</h2><Link href={href(lang, "blog")}>{d.allPosts}</Link></div><Cards list={docs("blog", lang).slice(0, 3)} kind="blog" lang={lang} /></section>
         <section className="sec"><div className="head"><div><h2>{d.guidesTitle}</h2><p>{d.guidesSub}</p></div><Link href={href(lang, "guides")}>{d.allGuides}</Link></div><Cards list={docs("guides", lang).slice(0, 6)} kind="guides" lang={lang} /></section>
@@ -138,7 +145,7 @@ export async function MatchPage({ lang, slug }: { lang: Lang; slug: string }) {
               <Tickets m={m} lang={lang} tz={tz} />
             </section>
             <section className="step"><header><span className="num">2</span><h3>{x.flight}</h3><p className="small muted">{x.flightOut} {fmtDate(checkin, lang)}, {x.flightBack} {fmtDate(checkout, lang)}.{c?.iata && ` ${x.airport}: ${c.iata}.`}</p></header>
-              <Flights lang={lang} id={m.id} dest={c?.iata ?? null} alreadyIn={c?.iata ?? null} origins={ORIGINS.map((o) => ({ iata: o.iata, name: o[lang] })).sort((a, b) => a.name.localeCompare(b.name, lang))} />
+              <Flights lang={lang} id={m.id} dest={c?.iata ?? null} ticket={await ticketEur(m)} origins={origins(lang)} />
             </section>
             {hotel && c && <section className="step"><header><span className="num">3</span><h3>{x.hotel}</h3><p className="small muted">{x.hotelSub}</p></header>
               <div className="offer"><div><strong>Booking.com{hotel.tracked && <span className="tag">{x.partner}</span>}</strong><span className="small muted">{fmtDate(checkin, lang)} → {fmtDate(checkout, lang)}</span></div><a className="btn" href={hotel.url} target="_blank" rel={hotel.tracked ? "sponsored noopener" : "noopener"}>{x.hotelCta} {cn}</a></div>

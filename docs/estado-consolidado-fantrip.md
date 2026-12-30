@@ -73,6 +73,12 @@ En Inglaterra y Gales la reventa no autorizada de entradas de fútbol es ilegal.
 
 **Cobertura de StubHub, probada el 30/12 con 30 partidos reales:** 22 abren el partido correcto. Los 8 restantes (Italia y Turquía) no se venden ahí, y Flamengo tampoco. En partidos con local italiano, turco o brasileño el botón no aparece y se indica comprar en el club. Por eso Sports Events 365 y Football Ticket Net son la prioridad 1.
 
+### Portada: partidos grandes cerca de tu ciudad (pedido de Cami, 30/12)
+
+La portada lista los partidos grandes desde mañana hasta 30 días. Con ciudad, ordena por distancia y muestra el total aproximado: entrada oficial más barata + vuelo de ida y vuelta, los dos reales, sin hotel ni gastos de gestión. Sin ciudad, ordena por la entrada más barata y no muestra total. Si falta la entrada o el vuelo, se dice cuál. La ciudad se sugiere por la ubicación aproximada de la conexión y se puede cambiar. **El vuelo necesita `TRAVELPAYOUTS_TOKEN`; sin él no hay totales.**
+
+Al 30/12 hay seis partidos con precio oficial verificado. Para cubrir más hace falta la revisión cada 3 días, que ahora mira la misma ventana de 30 días, y la API de Football Ticket Net o Sports Events 365.
+
 ### Venta oficial primero (pedido de Cami, 30/12)
 
 La página de partido muestra primero la web oficial del club y después la reventa. Si la revisión encuentra entradas para público general, aparece "Aún hay entradas en la web oficial" con precio y fecha de revisión, también en la portada. El aviso vence a los 4 días si no se vuelve a revisar. Hay 19 clubes con enlace verificado; el resto muestra el texto sin enlace. Estos enlaces no pagan comisión. Decisión de Cami: el estado de las entradas se publica solo; blog y guías pasan por su aprobación. La tarea se activa cuando la web nueva esté publicada.
@@ -105,7 +111,7 @@ Aprobadas por Cami el 30/12. Se activan todas cuando la web nueva esté publicad
 | Blog semanal | Lunes | Investiga, escribe un artículo en los dos idiomas con fuentes y abre una revisión. No publica |
 | Correo semanal | Miércoles | Incluido en el código; empieza al publicar y configurar Brevo. Deja dos borradores en Brevo. No envía |
 | Control de la web | Viernes | Revisa que carguen partidos, precios y enlaces de afiliados |
-| Entradas oficiales | Cada 3 días | Revisa los partidos grandes de los próximos 10 días en la web de cada club y actualiza el estado: a la venta, solo socios, agotado o fecha de apertura |
+| Entradas oficiales | Cada 3 días | Revisa los partidos grandes de los próximos 30 días en la web de cada club y actualiza el estado: a la venta, solo socios, agotado o fecha de apertura |
 | Actualización de guías | Primer día del mes | Busca datos vencidos y propone correcciones |
 
 ## 8. Decisiones tomadas el 29/12

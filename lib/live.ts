@@ -35,7 +35,7 @@ export async function fares(origin: string, dest: string, out: string, back: str
   if (!token) return [];
   const q = new URLSearchParams({ origin, destination: dest, departure_at: out, return_at: back, one_way: "false", currency: "eur", sorting: "price", limit: "3", market: "es" });
   try {
-    const r = await fetch(`https://api.travelpayouts.com/aviasales/v3/prices_for_dates?${q}`, { headers: { "X-Access-Token": token }, next: { revalidate: 10800 } });
+    const r = await fetch(`${process.env.TRAVELPAYOUTS_BASE || "https://api.travelpayouts.com"}/aviasales/v3/prices_for_dates?${q}`, { headers: { "X-Access-Token": token }, next: { revalidate: 10800 } });
     if (!r.ok) return [];
     const d = await r.json();
     return (d.data || []).filter((x: any) => x.price > 0 && x.link).map((x: any) => ({ price: Math.round(x.price), airline: x.airline, out: x.departure_at, stops: (x.transfers || 0) + (x.return_transfers || 0), link: x.link }));

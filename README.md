@@ -31,6 +31,8 @@ Rules: every fact in a blog post has a link in `sources`; no invented prices; bo
 
 ## Official tickets
 
+The home page board (`components/client.tsx`, `Board`) lists the main matches from tomorrow to 30 days ahead. With a departure city it sorts by distance and adds the official ticket price to the cheapest return fare; without one it sorts by ticket price. A total appears only when both prices are real.
+
 The match page always shows the home club's own shop before resale. Club pages live in `lib/official.ts`; add one only after opening it.
 
 `content/official-tickets.json` holds the result of the check that runs every 3 days, keyed by match id: `status` (`available`, `soon`, `members`, `soldout`), `checked` (YYYY-MM-DD), and optionally `from`, `currency`, `opens`, `url`. `/api/ticket-watch` lists the matches to check. Results expire after 4 days. Write `available` only if the club's page sells to the general public; if in doubt, leave the match out.

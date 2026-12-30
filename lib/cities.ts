@@ -62,7 +62,7 @@ export function cityForTeam(name: string): string | null {
   return TEAMS.find(([re]) => re.test(n))?.[1] ?? null;
 }
 // Departure airports offered in the trip planner.
-export const ORIGINS: { iata: string; en: string; es: string; city?: string }[] = [
-  ...["madrid", "barcelona", "valencia", "seville", "bilbao", "malaga", "palma", "london", "manchester", "birmingham", "paris", "amsterdam", "brussels", "berlin", "munich", "frankfurt", "milan", "rome", "lisbon", "porto", "copenhagen", "saopaulo"].map((k) => ({ iata: CITIES[k].iata!, en: CITIES[k].en, es: CITIES[k].es })),
-  { iata: "DUB", en: "Dublin", es: "Dublín" }, { iata: "ZRH", en: "Zurich", es: "Zúrich" }, { iata: "STO", en: "Stockholm", es: "Estocolmo" }, { iata: "BUE", en: "Buenos Aires", es: "Buenos Aires" }, { iata: "NYC", en: "New York", es: "Nueva York" },
+export const ORIGINS: { iata: string; en: string; es: string; lat: number; lon: number }[] = [
+  ...["madrid", "barcelona", "valencia", "seville", "bilbao", "malaga", "palma", "london", "manchester", "birmingham", "paris", "amsterdam", "brussels", "berlin", "munich", "frankfurt", "milan", "rome", "lisbon", "porto", "copenhagen", "saopaulo"].map((k) => ({ iata: CITIES[k].iata!, en: CITIES[k].en, es: CITIES[k].es, lat: CITIES[k].lat, lon: CITIES[k].lon })),
+  { iata: "DUB", en: "Dublin", es: "Dublín", lat: 53.35, lon: -6.26 }, { iata: "ZRH", en: "Zurich", es: "Zúrich", lat: 47.37, lon: 8.54 }, { iata: "STO", en: "Stockholm", es: "Estocolmo", lat: 59.33, lon: 18.07 }, { iata: "BUE", en: "Buenos Aires", es: "Buenos Aires", lat: -34.6, lon: -58.38 }, { iata: "NYC", en: "New York", es: "Nueva York", lat: 40.71, lon: -74.01 },
 ];
